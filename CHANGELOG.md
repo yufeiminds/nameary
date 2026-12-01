@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Homebrew formulas no longer pin an explicit `version`: Homebrew scans it from
+  the release URL, and `brew audit` rejects the redundant stanza. The renderer
+  now fails if a template reintroduces it.
+- Tap update commits use the `github-actions[bot]` identity instead of the
+  unowned `release-bot` address. `HOMEBREW_TAP_COMMIT_NAME` and
+  `HOMEBREW_TAP_COMMIT_EMAIL` override it for a GitHub App or machine account.
+
 ## v0.1.1
 
 Distribution and CLI polish.

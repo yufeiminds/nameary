@@ -38,14 +38,17 @@ nameary version
 1. The public repository `yufeiminds/homebrew-tap` is initialized with
    `brew tap-new`.
 2. `packaging/homebrew/nameary.rb.tmpl` defines the formula with per-OS/arch
-   URLs and SHA-256 values from the release `checksums.txt`.
+   URLs and SHA-256 values from the release `checksums.txt`. It deliberately
+   omits an explicit `version` stanza: Homebrew scans the version from the
+   release URL, and `brew audit` rejects a redundant stanza.
 3. `scripts/render-homebrew-formula.py` renders the template from
    `dist/checksums.txt`; it fails if any of the four platform checksums is
-   missing.
+   missing or if the rendered formula pins an explicit version.
 4. `scripts/update-homebrew-tap.sh` clones the tap, renders
    `Formula/nameary.rb`, commits it, and pushes only when the formula changed.
    The release workflow runs it after GoReleaser with the
-   `HOMEBREW_TAP_GITHUB_TOKEN` secret.
+   `HOMEBREW_TAP_GITHUB_TOKEN` secret: a fine-grained token with
+   `Contents: Read and write` on `homebrew-tap`.
 5. The updater bootstraps the tap when it has no `main` branch, so the first
    release does not require a manual push to `homebrew-tap`.
 6. Local validation: render a snapshot, publish it to a temporary empty bare
@@ -58,6 +61,28 @@ nameary version
    - `brew audit --strict --online yufeiminds/tap/nameary`
 9. Submit to `homebrew-core` only after the project meets Homebrew's notability
    bar. A tap is the correct first step.
+
+### Tap updater identity
+
+`GITHUB_TOKEN` is scoped to the workflow's own repository, so it cannot push to
+`homebrew-tap`. Cross-repository updates need one of these, in order of
+preference:
+
+1. **GitHub App** installed only on `homebrew-tap` with
+   `Contents: Read and write`, minting a short-lived installation token in the
+   workflow. Commit as
+   `<app-id>+nameary-release[bot]@users.noreply.github.com`. This is the
+   least-privilege, auditable option, and it survives maintainer changes.
+2. **Fine-grained PAT** owned by the maintainer or a dedicated machine account,
+   scoped to `homebrew-tap` with `Contents: Read and write` and a short expiry.
+   Store it as `HOMEBREW_TAP_GITHUB_TOKEN`.
+
+Do not use a personal token with broad `repo` scope. Do not commit as
+`release-bot@users.noreply.github.com`: that address belongs to whichever GitHub
+account owns the `release-bot` login, not to this project. The updater therefore
+commits as `github-actions[bot]` by default and reads
+`HOMEBREW_TAP_COMMIT_NAME` / `HOMEBREW_TAP_COMMIT_EMAIL` when an App or machine
+account supplies the identity.
 
 ### Formula versus cask
 

@@ -42,7 +42,19 @@ jobs:
             --template packaging/homebrew/nameary.rb.tmpl \
             --output /tmp/nameary.rb
           grep -q 'class Nameary' /tmp/nameary.rb
-          grep -q 'version "0.0.0"' /tmp/nameary.rb
+          grep -q 'nameary_0.0.0_darwin_arm64.tar.gz' /tmp/nameary.rb
+
+          # Homebrew rejects a version stanza that matches the URL-scanned one.
+          bad_template=$(mktemp)
+          printf 'class Nameary < Formula\n  version "0.0.0"\nend\n' > "$bad_template"
+          if python3 scripts/render-homebrew-formula.py \
+            --version 0.0.0 \
+            --checksums "$checksums" \
+            --template "$bad_template" \
+            --output /tmp/nameary-bad.rb 2>/dev/null; then
+            echo "renderer accepted an explicit version stanza" >&2
+            exit 1
+          fi
           bash -n scripts/update-homebrew-tap.sh
 
           tap=$(mktemp -d)
@@ -51,7 +63,9 @@ jobs:
             HOMEBREW_TAP_REPO_URL="$tap" \
             HOMEBREW_TAP_BASE_URL="https://example.test" \
             scripts/update-homebrew-tap.sh
-          git --git-dir="$tap" show main:Formula/nameary.rb | grep -q 'version "0.0.0"'
+          git --git-dir="$tap" show main:Formula/nameary.rb | grep -q 'nameary_0.0.0_darwin_arm64.tar.gz'
           git --git-dir="$tap" show main:README.md | grep -q 'nameary Homebrew tap'
+          test "$(git --git-dir="$tap" log -1 --format='%ae')" = \
+            '41898282+github-actions[bot]@users.noreply.github.com'
       - name: build
         run: go build ./cmd/nameary

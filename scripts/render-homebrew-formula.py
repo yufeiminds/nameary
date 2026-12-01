@@ -62,6 +62,12 @@ def main() -> int:
     if "{{" in text:
         print("unresolved placeholders remain in the formula", file=sys.stderr)
         return 1
+    if any(line.strip().startswith('version "') for line in text.splitlines()):
+        print(
+            "formula must not set an explicit version; Homebrew scans it from the URL",
+            file=sys.stderr,
+        )
+        return 1
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(text, encoding="utf-8")
