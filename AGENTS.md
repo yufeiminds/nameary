@@ -2,16 +2,20 @@
 
 Instructions for AI coding agents working on **nameary**.
 
-## Git: commit locally, never push
+## Git: commit locally; push and merge only when requested
 
-- AI agents may create **local commits only**.
-- **Never** run `git push`, `git push --tags`, `gh pr create`, `gh release
-  create`, or any other command that writes to a remote.
-- Pushing is always a human decision. When work is ready, leave a clean local
-  commit and summarize exactly what should be pushed.
-- Do not push, move, or delete published tags. A local tag move must be called
-  out explicitly in the handoff.
-- Do not add remotes or rewrite published history.
+- AI agents may create local commits.
+- Only run commands that write to a remote (`git push`, `git push --tags`,
+  `gh pr create`, `gh pr merge`, `gh release create`, etc.) when the user
+  explicitly requests that action in the current session. Otherwise leave a
+  clean local commit and summarize exactly what should be pushed.
+- When asked to update an existing pull request, push only its working branch.
+  When asked to merge, confirm required checks pass and merge on GitHub.
+- Do not force-push, add remotes, or rewrite published history. Do not push,
+  move, or delete published tags unless explicitly instructed; a local tag move
+  must be called out explicitly in the handoff.
+- Release tags, GitHub Releases and repository visibility changes remain human
+  decisions unless explicitly requested.
 
 ## Before handoff
 
@@ -55,5 +59,5 @@ Instructions for AI coding agents working on **nameary**.
 - Preserve terminal-text sanitization, validated external URLs, HTTPS-only
   redirects, user-only file permissions and bounded input sizes.
 - Never add secrets, tokens or real credentials to fixtures or logs.
-- Release tags, GitHub Releases and repository visibility changes are human
-  decisions.
+- Release tags, GitHub Releases and repository visibility changes require
+  explicit user instruction.

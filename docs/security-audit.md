@@ -22,8 +22,8 @@ tooling.
 | `goreleaser check` / snapshot release | pass |
 
 The initial scan ran on Go 1.26.4 and reported 16 standard-library
-vulnerabilities. The project now requires **Go 1.26.11** (the patch level where
-those advisories are fixed), and the CI/release/smoke workflows pin that
+vulnerabilities. The project now requires **Go 1.26.12** (the patch level where
+the current advisories are fixed), and the CI/release/smoke workflows pin that
 version.
 
 ## Issues found and fixed
