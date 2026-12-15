@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Updated Go dependencies (`bubbletea` v2.3.0, `bbolt` v1.5.1 and `x/net`
+  v0.65.0) and moved the required toolchain to Go 1.26.12 for the latest
+  standard-library security fixes.
 - Homebrew formulas no longer pin an explicit `version`: Homebrew scans it from
   the release URL, and `brew audit` rejects the redundant stanza. The renderer
   now fails if a template reintroduces it.
